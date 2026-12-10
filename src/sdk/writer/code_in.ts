@@ -21,8 +21,13 @@ export function toChunks(data: string | string[]): string[] {
     if (Array.isArray(data)) return data;
     const chunks: string[] = [];
     const buf = Buffer.from(data, "utf8");
-    for (let i = 0; i < buf.length; i += CHUNK_SIZE) {
-        chunks.push(buf.subarray(i, i + CHUNK_SIZE).toString("utf8"));
+    for (let i = 0; i < buf.length; ) {
+        // never cut inside a multi-byte character: a split one decodes to
+        // U+FFFD on both sides and the text can never be reassembled
+        let end = Math.min(i + CHUNK_SIZE, buf.length);
+        while (end < buf.length && (buf[end] & 0xc0) === 0x80) end--;
+        chunks.push(buf.subarray(i, end).toString("utf8"));
+        i = end;
     }
     return chunks.length ? chunks : [""];
 }
