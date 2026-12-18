@@ -1,7 +1,7 @@
 // Network mode registry. Adding a new EVM chain = adding one entry here.
 // Default mode is "sepolia" so existing consumers keep working unchanged.
 
-export type NetworkMode = "sepolia" | "monad" | "monadTestnet" | "robinhood";
+export type NetworkMode = "sepolia" | "monad" | "monadTestnet" | "robinhood" | "bsc";
 
 export interface NetworkConfig {
   chainId: number;
@@ -56,6 +56,20 @@ export const NETWORKS: Record<NetworkMode, NetworkConfig> = {
     // 105 / 95.3 KB rejected). 80 KB payload -> ~87 KB calldata clears it with
     // margin. An earlier note claimed 95 KB lands; that was payload, not the
     // encoded calldata the sequencer actually checks.
+    maxBatchPayloadBytes: 80 * 1024,
+  },
+  // BNB Smart Chain mainnet (L1, BNB gas). Same deterministic contract address
+  // as Robinhood because the deployer reused nonce 0. No testnet contract is
+  // deployed yet; rehearse on monadTestnet/sepolia instead.
+  bsc: {
+    chainId: 56,
+    defaultRpc: "https://bsc-dataseed.bnbchain.org",
+    contractAddress: "0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223",
+    currency: "BNB",
+    explorer: "https://bscscan.com",
+    // Conservative start: BSC nodes cap tx size (geth default 128 KB), but the
+    // public dataseed RPCs' real ceiling is unmeasured, so begin at the same
+    // 80 KB payload Robinhood landed on and raise after measuring on mainnet.
     maxBatchPayloadBytes: 80 * 1024,
   },
 };

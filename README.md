@@ -605,7 +605,7 @@ The SDK supports multiple EVM networks. The active network determines both the R
 
 Switch the active network mode. Call this once at app startup (e.g. on page load) before any reader/writer call.
 
-| **Parameters** | `mode`: `"sepolia" \| "monad" \| "monadTestnet"`<br>`rpcUrl`: optional override (string). Defaults to the chain's public RPC. |
+| **Parameters** | `mode`: `"sepolia" \| "monad" \| "monadTestnet" \| "robinhood" \| "bsc"`<br>`rpcUrl`: optional override (string). Defaults to the chain's public RPC. |
 |----------|--------------------------|
 | **Returns** | void |
 
@@ -622,13 +622,19 @@ iqlabs.setNetwork('monad');
 // Monad testnet (free MON from faucet.monad.xyz)
 iqlabs.setNetwork('monadTestnet');
 
+// Robinhood Chain mainnet (ETH gas)
+iqlabs.setNetwork('robinhood');
+
+// BNB Smart Chain mainnet (BNB gas)
+iqlabs.setNetwork('bsc');
+
 // Or with a custom RPC (e.g. Alchemy)
 iqlabs.setNetwork('monad', 'https://your-alchemy-monad-url');
 ```
 
 #### `getNetwork()`
 
-| **Returns** | `"sepolia" \| "monad" \| "monadTestnet"`, the currently active network |
+| **Returns** | `"sepolia" \| "monad" \| "monadTestnet" \| "robinhood" \| "bsc"`, the currently active network |
 
 #### `assertChainMatches()`
 
@@ -642,9 +648,11 @@ await iqlabs.assertChainMatches(signer);
 
 | Mode | Chain ID | Currency | Default RPC |
 |------|---------:|----------|-------------|
-| `sepolia` | 11155111 | ETH | https://rpc.sepolia.org |
+| `sepolia` | 11155111 | ETH | https://ethereum-sepolia-rpc.publicnode.com |
 | `monad`   | 143      | MON | https://rpc.monad.xyz |
 | `monadTestnet` | 10143 | MON | https://testnet-rpc.monad.xyz |
+| `robinhood` | 4663 | ETH | https://rpc.mainnet.chain.robinhood.com |
+| `bsc` | 56 | BNB | https://bsc-dataseed.bnbchain.org |
 
 For local development on Monad without spending real MON, use `monadTestnet` and fund your wallet from [faucet.monad.xyz](https://faucet.monad.xyz). The testnet contract has the same ABI and fees as mainnet, so it's an exact rehearsal. When ready, switch to `monad` with no other code changes.
 
@@ -656,9 +664,11 @@ Deployed addresses (resolved automatically from `setNetwork()`):
 
 | Network | Address |
 |---------|---------|
-| Sepolia | [`0xB1C16271954c7238672c3666FD22Ee14C6d065Db`](https://sepolia.etherscan.io/address/0xB1C16271954c7238672c3666FD22Ee14C6d065Db) |
-| Monad   | [`0xeFd9376835076Bf8d83826F6A2277BB5362Cd893`](https://monadvision.com/address/0xeFd9376835076Bf8d83826F6A2277BB5362Cd893) |
-| Monad Testnet | [`0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223`](https://testnet.monadexplorer.com/address/0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223) |
+| Sepolia | [`0x246A08D9fdD9b3990A88eD1f2DF1A87239839F07`](https://sepolia.etherscan.io/address/0x246A08D9fdD9b3990A88eD1f2DF1A87239839F07) |
+| Monad   | [`0x7ae06f87Cf93606DA2BD6A281afB28028cAE233D`](https://monadvision.com/address/0x7ae06f87Cf93606DA2BD6A281afB28028cAE233D) |
+| Monad Testnet | [`0x3379883538C068978e199472b5D127055c734867`](https://testnet.monadexplorer.com/address/0x3379883538C068978e199472b5D127055c734867) |
+| Robinhood | [`0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223`](https://robinhoodchain.blockscout.com/address/0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223) |
+| BSC | [`0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223`](https://bscscan.com/address/0x88af59e58C7E5DcbE7cc12972B90cff3fEEF7223) |
 
 To pin a specific deployment manually, pass the address directly:
 
