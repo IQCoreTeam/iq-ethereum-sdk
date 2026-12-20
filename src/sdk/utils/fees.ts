@@ -7,14 +7,15 @@
 // the Monad "InsufficientFee" revert in 0.1.x: the SDK sent 0.0001 while
 // Monad's basicFee was 6.5.)
 //
-// Values are cached per contract address with a TTL so we don't pay an RPC
-// round-trip on every write, while still picking up owner fee changes within
-// the TTL window. Cache key is the contract address, so switching networks
-// (different address) naturally uses a separate entry. Call clearFeeCache()
-// to force an immediate re-read.
+// Values are cached per (network, contract address) with a TTL so we don't pay
+// an RPC round-trip on every write, while still picking up owner fee changes
+// within the TTL window. Keying by both network and address keeps chains that
+// share a deterministic contract address (e.g. robinhood and bsc) isolated.
+// Call clearFeeCache() to force an immediate re-read.
 import { type Signer, type Provider, Contract, id as keccakId } from "ethers";
 import { CODEIN_ABI } from "../../contract/abi";
 import { getContractAddress } from "../../contract/addresses";
+import { getNetwork } from "./provider";
 
 interface Fees {
   basicFee: bigint;
@@ -38,8 +39,10 @@ function runner(signerOrProvider: Signer | Provider): Provider {
 }
 
 async function loadFees(signerOrProvider: Signer | Provider): Promise<Fees> {
+  const network = getNetwork();
   const address = getContractAddress();
-  const entry = cache.get(address);
+  const key = `${network}:${address.toLowerCase()}`;
+  const entry = cache.get(key);
   if (entry && entry.expiresAt > Date.now()) return entry.fees;
 
   const c = new Contract(address, CODEIN_ABI, runner(signerOrProvider));
@@ -49,7 +52,7 @@ async function loadFees(signerOrProvider: Signer | Provider): Promise<Fees> {
     c.tableCreationFee() as Promise<bigint>,
   ]);
   const fees: Fees = { basicFee, linkedListFee, tableCreationFee };
-  cache.set(address, { fees, expiresAt: Date.now() + FEE_CACHE_TTL_MS });
+  cache.set(key, { fees, expiresAt: Date.now() + FEE_CACHE_TTL_MS });
   return fees;
 }
 
@@ -95,8 +98,8 @@ export async function getEffectiveTableCreationFee(
   return getTableCreationFee(signerOrProvider);
 }
 
-// Invalidate cached fees (e.g. after the owner calls setFees on-chain, or after
-// switching networks if you want to force a re-read for the new address).
+// Invalidate all cached fees across networks (e.g. after the owner calls
+// setFees on-chain and you want to force an immediate re-read).
 export function clearFeeCache(): void {
   cache.clear();
 }

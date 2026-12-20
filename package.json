@@ -26,7 +26,8 @@
     "build:esm": "tsc -p tsconfig.esm.json && node scripts/fix-esm-extensions.cjs && node -e \"require('fs').writeFileSync('dist/esm/package.json', JSON.stringify({type:'module'},null,2))\"",
     "build": "npm run build:cjs && npm run build:esm",
     "prepare": "npm run build",
-    "test": "tsx test/smoke.ts"
+    "test": "tsx test/smoke.ts",
+    "test:unit": "tsx --test test/*.test.ts"
   },
   "repository": {
     "type": "git",
